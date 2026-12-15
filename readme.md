@@ -927,11 +927,22 @@ Il faut maintenant vérifier les membres du groupe `S126`. Dans mon cas la machi
 <a id="multicastServeur"></a>
 ## `📡` ︲ Lancement du déploiement multicast
 
+> [!NOTE]
+> Le déploiement se lance sur le **groupe** et non sur chaque machine : la tâche est créée pour toutes les machines du groupe `S126` en une seule fois. En haut à droite de la page du groupe, on trouve deux boutons :
+> - `Deploy` : chaque machine du groupe reçoit l'image, mais le serveur l'envoie une fois par machine (unicast).
+> - `Multi-Cast` : le serveur envoie l'image une seule fois pour toutes les machines en même temps. C'est ce que nous utiliserons, comme demandé dans cette activité.
+
 1. Dans l'interface Web, allez dans `Groupes` puis `Lister tous les groupes` et cliquez sur `S126`.
 2. En haut à droite, cliquez sur `Multi-Cast`.
 3. La fenêtre `Create a Multi-Cast task for all 1 hosts in group "S126"?` s'affiche, cliquez sur `Créer`. Le message `Create tasking succeeded` s'affiche.
 4. Dans `les tâches`, la tâche `Multi-Cast` de `S126-P01` apparaît avec le statut `Queued` (en attente des machines).
 
+<details>
+  <summary><strong>📸︲Boutons de déploiement du groupe S126</strong></summary>
+  <img src="captures/2026-12-15 10_20_41-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
+  <br>
+  <img src="captures/2026-12-15 10_21_35-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
+</details>
 <details>
   <summary><strong>📸︲Création de la tâche multicast</strong></summary>
   <img src="captures/2026-12-13 14_43_33-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
