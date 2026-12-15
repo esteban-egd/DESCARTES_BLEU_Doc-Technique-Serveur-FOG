@@ -269,7 +269,7 @@ Le script va ensuite vous poser plusieurs questions. Pour ce faire, répondez co
 > [!NOTE]
 > Notre serveur FOG fait office de serveur DHCP. S'il reste sur le réseau de la salle, il va distribuer des adresses IP aux autres machines de la salle. Il faut donc l'isoler.
 
-1. Dans le `Gestionnaire Hyper-V`, créez un `commutateur virtuel interne` (dans mon cas nommé `master`). Ce type de commutateur relie les VM entre elles et avec notre poste, sans sortir sur le réseau de la salle (équivalent des `LAN Segments` sous VMware).
+1. Dans le `Gestionnaire Hyper-V`, créez un `commutateur virtuel interne` (dans mon cas nommé `master`). Il relie les VM entre elles sans sortir sur le réseau de la salle.
 2. Dans les paramètres de la VM `SRV-FOG`, dans `Carte réseau`, sélectionnez ce commutateur.
 3. Pour pouvoir accéder à l'interface Web depuis votre poste, la carte réseau `vEthernet (master)` de votre poste doit avoir une adresse IP du même réseau que le serveur. Dans mon cas `172.16.0.5` / `255.255.255.0`.
 4. Les machines clientes devront être branchées sur ce même commutateur.
@@ -311,10 +311,10 @@ Le script va ensuite vous poser plusieurs questions. Pour ce faire, répondez co
 <a id="nouvelleIP"></a>
 ## `🔁` ︲ Mise à jour de l'adresse IP dans FOG
 
-FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Debian ne suffit pas : FOG a écrit cette adresse dans plusieurs fichiers et dans sa base de données. Il faut donc la remplacer partout par `172.16.0.2`.
+FOG a été installé avec l'ancienne adresse `172.20.10.3`, qu'il a écrite dans plusieurs fichiers et dans sa base de données. Il faut donc la remplacer partout par `172.16.0.2`.
 
 > [!CAUTION]
-> Si on oublie cette étape, l'interface Web marche quand même, mais **le DHCP de FOG ne démarre plus** et aucune machine ne peut démarrer sur le réseau. Les clients restent bloqués sur `Start PXE over IPv4`. C'est ce qui m'est arrivé, comme nous allons le voir.
+> Si on oublie cette étape, le DHCP de FOG ne démarre plus et les clients restent bloqués sur `Start PXE over IPv4`. C'est ce qui m'est arrivé, regardez la suite.
 
 1. Connectez-vous en `root` sur le serveur et faites une copie de sauvegarde des fichiers que l'on va modifier :
    ```bash
@@ -335,7 +335,7 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
    ```
 
 > [!IMPORTANT]
-> Le masque du `subnet` doit être le même que celui du serveur (`/24`). Dans mon cas il était resté en `/28` (adresses `.0` à `.15`), alors que la plage allait jusqu'à `.20`. Kea refuse alors de démarrer avec l'erreur `DHCP4_PARSER_FAIL ... does not match the prefix of a subnet`. On peut voir l'erreur avec `journalctl -u kea-dhcp4-server`.
+> Le masque du `subnet` doit être le même que celui du serveur (`/24`). Dans mon cas il était resté en `/28`, donc Kea ne démarrait pas. Pour voir l'erreur : `journalctl -u kea-dhcp4-server`.
 
 4. Remplacez l'ancienne adresse dans le fichier de démarrage iPXE, qui indique aux clients où récupérer le menu FOG :
    ```bash
@@ -353,7 +353,7 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
    systemctl status kea-dhcp4-server
    ```
 8. Connectez-vous sur `http://172.16.0.2/fog/management`. Le tableau de bord affiche bien `172.16.0.2`.
-9. Le nœud de stockage garde quant à lui l'ancienne adresse `172.20.10.3`, c'est pour ça que le tableau de bord l'indique comme indisponible. Nous le corrigerons plus bas, dans la partie [Nombre de clients simultanés](#maxClients).
+9. Le nœud de stockage garde encore l'ancienne adresse, c'est pour ça qu'il est indisponible sur le tableau de bord. Nous le corrigerons plus bas, dans la partie [Nombre de clients simultanés](#maxClients).
 
 > [!TIP]
 > Pour être sûr de ne rien oublier, la commande `grep -rl "172.20.10.3" /etc /tftpboot` liste tous les fichiers qui contiennent encore l'ancienne adresse.
@@ -491,7 +491,7 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
 ## `🔗` ︲ Lien entre le groupe et l'image
 
 > [!NOTE]
-> L'image se définit directement depuis le groupe : le bouton `Mass edit` du groupe applique l'image choisie à toutes les machines membres du groupe en une seule fois. Lors d'un déploiement sur le groupe, chaque machine reçoit alors l'image `S126-master`.
+> Le bouton `Mass edit` du groupe permet de donner l'image à toutes les machines du groupe en une seule fois.
 
 1. Pour ajouter les machines au groupe, allez dans `Groupes` puis `Lister tous les groupes` et cliquez sur `S126`.
 2. Cliquez sur `Associations` puis `Host Associations`.
@@ -502,7 +502,7 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
    - Le message `Mass Edit Success` s'affiche : toutes les machines du groupe ont bien l'image `S126-master`.
 
 > [!CAUTION]
-> Le `Mass edit` s'applique uniquement aux machines qui sont dans le groupe au moment où vous le faites. Une machine ajoutée au groupe plus tard ne prendra pas l'image automatiquement : il faudra refaire le `Mass edit` (ou lui donner l'image `S126-master` lors de son recensement, comme on le verra à l'activité 7).
+> Le `Mass edit` ne s'applique qu'aux machines déjà dans le groupe. Pour une machine ajoutée plus tard, il faudra le refaire.
 
 5. Fin de l'activité 4 : Faites un `point de contrôle` (snapshot) du serveur `SRV-FOG`, comme demandé à la fin de chaque activité.
 
@@ -544,7 +544,7 @@ Il nous est demandé d'installer un des logiciels suivants : `FileZilla Client`,
 3. Téléchargez la version **System Installer** `x64` (dans `Other builds` ou directement via `https://code.visualstudio.com/sha/download?build=stable&os=win32-x64`). Le fichier `VSCodeSetup-x64-1.150.0.exe` est téléchargé.
 
 > [!IMPORTANT]
-> Bien prendre le **System Installer** et non le `User Installer` proposé par défaut. Le `User Installer` installe VS Code dans le profil de l'utilisateur (`C:\Users\test\AppData\...`), donc uniquement pour ce compte. Après le Sysprep, le poste déployé crée un nouveau compte qui n'aurait pas le logiciel. Le `System Installer` installe dans `C:\Program Files`, pour tous les utilisateurs.
+> Bien prendre le **System Installer** et non le `User Installer`, sinon VS Code s'installe seulement pour le compte `test` et ne sera pas sur les postes déployés.
 
 4. Lancez l'installeur et cliquez sur `Oui` sur la fenêtre du contrôle de compte d'utilisateur.
 5. Cochez `Je comprends et j'accepte les termes du contrat de licence`, puis cliquez sur `Suivant`.
@@ -641,7 +641,7 @@ Il nous est demandé d'installer un des logiciels suivants : `FileZilla Client`,
 > A la dernière question, surtout ne pas répondre `y`. La machine déploierait l'image `S126-master`, qui est encore vide, et écraserait Windows sur la machine master.
 
 > [!NOTE]
-> Le petit système de FOG utilise un clavier `QWERTY`. Sur un clavier français, le `a` donne `q`, le `m` se trouve sur la touche `,` et les chiffres se tapent sans `Maj`. C'est pour ça que j'ai choisi un nom simple, puis que je l'ai renommé dans l'interface Web.
+> Le petit système de FOG est en clavier `QWERTY` (le `a` donne `q`, etc.). C'est pour ça que j'ai mis un nom simple, puis je l'ai renommé dans l'interface Web.
 
 > [!NOTE]
 > On ne lance pas la capture tout de suite, car il faut d'abord faire le Sysprep de la machine (Activité 6).
@@ -702,7 +702,7 @@ Il nous est demandé d'installer un des logiciels suivants : `FileZilla Client`,
 ## `🧹` ︲ Sysprep de la machine master
 
 > [!NOTE]
-> Le **Sysprep** permet de généraliser Windows. Il supprime les informations propres à la machine (identifiant `SID`, nom, pilotes...). Sans ça, toutes les machines déployées auraient le même `SID`, ce qui pose problème sur un réseau et dans un domaine Active Directory.
+> Le **Sysprep** permet de généraliser Windows : il supprime ce qui est propre à la machine (`SID`, nom, pilotes...), pour que chaque poste déployé soit unique.
 
 > [!TIP]
 > Avant de lancer le Sysprep, je vous conseille de faire un `point de contrôle` de la machine master. Si le Sysprep échoue ou si la capture se passe mal, vous pourrez revenir en arrière sans tout réinstaller.
@@ -727,7 +727,7 @@ Il nous est demandé d'installer un des logiciels suivants : `FileZilla Client`,
   <img src="captures/2026-12-13 14_21_18-Windows 11 sur STBN-DELL5510 - Connexion à un ordinateur virtuel.png"/>
 </details>
 
-Dans mon cas le Sysprep ne s'est pas lancé du premier coup, le message `Sysprep n'a pas pu valider votre installation de Windows` s'est affiché. Pour savoir pourquoi, il faut lire le fichier `setuperr.log` dans le dossier `C:\Windows\System32\Sysprep\Panther`. J'ai eu deux erreurs.
+Dans mon cas le Sysprep ne s'est pas lancé du premier coup, le message `Sysprep n'a pas pu valider votre installation de Windows` s'est affiché. Pour savoir pourquoi, il faut lire le fichier `setuperr.log` dans le dossier `C:\Windows\System32\Sysprep\Panther`. J'ai eu deux erreurs. Pour les comprendre et trouver comment les corriger, je me suis aidé de l'IA.
 
 <details>
   <summary><strong>📸︲Erreur du Sysprep</strong></summary>
@@ -736,7 +736,7 @@ Dans mon cas le Sysprep ne s'est pas lancé du premier coup, le message `Sysprep
 
 **Erreur 1 : BitLocker**
 
-Le journal indique `BitLocker is on for the OS volume`. Windows 11 active tout seul le chiffrement de l'appareil (dans `Chiffrement de lecteur BitLocker`, le lecteur `C:` est `en attente d'activation`), et le Sysprep refuse de généraliser un disque chiffré.
+Le journal indique `BitLocker is on for the OS volume` : Windows 11 a activé tout seul le chiffrement du disque, et le Sysprep ne marche pas sur un disque chiffré.
 
 1. Ouvrez un `Terminal (administrateur)` (clic droit sur le menu `Démarrer`).
 2. Marquez la commande suivante pour désactiver le chiffrement :
@@ -764,7 +764,7 @@ Le journal indique `BitLocker is on for the OS volume`. Windows 11 active tout s
 
 **Erreur 2 : application installée pour un seul utilisateur**
 
-Le journal indique `Package ... was installed for a user, but not provisioned for all users`. Une application du Microsoft Store a été installée (ou mise à jour) seulement pour l'utilisateur `test`, et le Sysprep ne sait pas la gérer. Dans mon cas c'était le pack de langue `Microsoft.LanguageExperiencePackfr-FR`, puis au deuxième essai `Microsoft.OneDrive.Photos`.
+Le journal indique `Package ... was installed for a user, but not provisioned for all users` : une application du Store est installée seulement pour l'utilisateur `test`. Dans mon cas `Microsoft.LanguageExperiencePackfr-FR`, puis au deuxième essai `Microsoft.OneDrive.Photos`.
 
 1. Dans le `Terminal (administrateur)`, supprimez l'application pour l'utilisateur, en mettant le nom indiqué dans le journal entre les `*` :
    ```powershell
@@ -777,7 +777,7 @@ Le journal indique `Package ... was installed for a user, but not provisioned fo
 3. Relancez le Sysprep. Si une autre application est bloquante, le journal donnera son nom, refaites la même chose avec ce nom.
 
 > [!NOTE]
-> Supprimer le pack de langue ne retire pas le français : la langue reste installée dans Windows (vérifiable avec `dism /online /get-intl`). Seule la copie installée pour l'utilisateur `test` est supprimée.
+> Le français reste bien installé dans Windows, seule l'application de l'utilisateur `test` est supprimée.
 
 <details>
   <summary><strong>📸︲Erreur du pack de langue dans le journal</strong></summary>
@@ -798,7 +798,7 @@ Le journal indique `Package ... was installed for a user, but not provisioned fo
 3. La fenêtre `Create a Capture task for host "S126-MASTER"?` s'affiche, cliquez sur `Créer`. Le message `Create tasking succeeded` s'affiche.
 4. Dans `les tâches`, la tâche `Capture` de `S126-MASTER` apparaît dans les `Tâches actives`.
 5. Démarrez la machine master. Elle démarre sur le réseau, et cette fois FOG voit qu'une tâche l'attend : il lance directement son petit système Linux, sans afficher le menu.
-6. FOG vérifie le disque, réduit la partition Windows puis lance l'outil `Partclone`, qui copie le disque de la machine vers le serveur (`172.16.0.2:/images/dev/`). Il n'y a rien à faire, patientez, la durée dépend de la taille du disque. Vous pouvez aussi suivre l'avancement dans `les tâches` (colonne `Progress`).
+6. FOG prépare le disque puis lance `Partclone`, qui copie le disque vers le serveur. Il n'y a rien à faire, patientez. Vous pouvez suivre l'avancement dans `les tâches` (colonne `Progress`).
 7. A la fin, `Partclone` affiche `successfully cloned the device` et `Cloned successfully.`, puis la machine redémarre toute seule. Dans mon cas la capture a pris environ `7` minutes.
 8. La machine redémarre ensuite sur Windows : éteignez-la (`Action` puis `Arrêter`). L'image est déjà sur le serveur, et il ne faut pas laisser la master passer l'écran d'accueil (OOBE).
 
@@ -909,7 +909,7 @@ Il faut maintenant vérifier les membres du groupe `S126`. Dans mon cas la machi
 7. Rechargez la page : le groupe n'a plus que `1` membre, `S126-P01`.
 
 > [!CAUTION]
-> La machine master ne doit pas être dans le groupe de déploiement. Sinon la tâche multicast la prend aussi : le serveur attend qu'elle démarre (jusqu'à `10` minutes, réglage `FOG_UDPCAST_MAXWAIT`) et, si elle démarre, son Windows est écrasé.
+> La machine master ne doit pas être dans le groupe, sinon la tâche multicast l'attend aussi et son Windows peut être écrasé.
 
 <details>
   <summary><strong>📸︲Retrait de la machine master du groupe</strong></summary>
@@ -928,9 +928,7 @@ Il faut maintenant vérifier les membres du groupe `S126`. Dans mon cas la machi
 ## `📡` ︲ Lancement du déploiement multicast
 
 > [!NOTE]
-> Le déploiement se lance sur le **groupe** et non sur chaque machine : la tâche est créée pour toutes les machines du groupe `S126` en une seule fois. En haut à droite de la page du groupe, on trouve deux boutons :
-> - `Deploy` : chaque machine du groupe reçoit l'image, mais le serveur l'envoie une fois par machine (unicast).
-> - `Multi-Cast` : le serveur envoie l'image une seule fois pour toutes les machines en même temps. C'est ce que nous utiliserons, comme demandé dans cette activité.
+> Le déploiement se lance sur le **groupe** `S126`. Le bouton `Deploy` envoie l'image machine par machine, le bouton `Multi-Cast` l'envoie à toutes en même temps, c'est celui que nous utiliserons.
 
 1. Dans l'interface Web, allez dans `Groupes` puis `Lister tous les groupes` et cliquez sur `S126`.
 2. En haut à droite, cliquez sur `Multi-Cast`.
@@ -960,7 +958,7 @@ Il faut maintenant vérifier les membres du groupe `S126`. Dans mon cas la machi
 ## `💽` ︲ Déploiement sur le client
 
 1. Redémarrez la VM `S126-P01` (`Action` puis `Réinitialiser`). Elle démarre sur le réseau, et comme une tâche l'attend, FOG lance directement son petit système Linux.
-2. La machine rejoint la session multicast. Quand toutes les machines du groupe sont connectées, le serveur commence l'envoi : `Partclone` affiche `Starting to restore image (-) to device (/dev/sda3)`. Le `(-)` veut dire que l'image arrive du réseau et non d'un fichier.
+2. Quand toutes les machines du groupe sont connectées, l'envoi commence : `Partclone` affiche `Starting to restore image (-) to device (/dev/sda3)`.
 3. Il n'y a rien à faire, patientez. Vous pouvez suivre l'avancement dans `les tâches` (statut `In-Progress` et colonne `Progress`).
 4. A la fin, `Partclone` affiche `successfully restored the image (-) to the device`. Dans mon cas le déploiement a pris environ `11` minutes. La machine redémarre ensuite toute seule.
 5. Windows termine sa préparation puis démarre sur l'expérience d'accueil (OOBE), grâce au Sysprep :
@@ -998,7 +996,7 @@ Il faut maintenant vérifier les membres du groupe `S126`. Dans mon cas la machi
 4. Fin de l'activité 7 : Faites un `point de contrôle` (snapshot) du serveur `SRV-FOG`, comme demandé à la fin de chaque activité.
 
 > [!NOTE]
-> Si le logiciel est présent, alors l'image a bien été capturée puis déployée par FOG. Pour équiper toute la salle, il suffit maintenant de recenser les autres machines dans le groupe `S126` et de relancer un `Multi-Cast` : elles recevront toutes l'image en même temps.
+> Le logiciel est bien présent, l'image a donc bien été capturée puis déployée. Pour le reste de la salle, il suffira de recenser les autres machines dans le groupe `S126` et de relancer un `Multi-Cast`.
 
 <details>
   <summary><strong>📸︲Bureau de la machine déployée</strong></summary>
