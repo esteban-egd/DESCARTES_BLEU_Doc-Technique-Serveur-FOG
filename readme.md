@@ -491,12 +491,18 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
 ## `🔗` ︲ Lien entre le groupe et l'image
 
 > [!NOTE]
-> Sur FOG 1.6, on ne peut pas associer directement une image à un groupe. Dans le menu `Associations` du groupe, on ne trouve que `Host Associations`, `Printer Associations`, `Snapin Associations` et `Software`. L'image se définit en fait sur chaque hôte, et lors d'un déploiement sur le groupe, chaque machine reçoit l'image de son hôte.
+> L'image se définit directement depuis le groupe : le bouton `Mass edit` du groupe applique l'image choisie à toutes les machines membres du groupe en une seule fois. Lors d'un déploiement sur le groupe, chaque machine reçoit alors l'image `S126-master`.
 
 1. Pour ajouter les machines au groupe, allez dans `Groupes` puis `Lister tous les groupes` et cliquez sur `S126`.
 2. Cliquez sur `Associations` puis `Host Associations`.
 3. Cochez les machines de la salle et validez.
-4. Pour chaque machine, vérifiez que l'image `S126-master` est bien sélectionnée dans le champ `Host Image` de l'onglet `Général` de l'hôte. Sinon, sélectionnez-la et cliquez sur `Mettre à jour`.
+4. Toujours dans `Host Associations`, dans le cadre `Mass Edit Member Hosts`, cliquez sur `Mass edit`.
+   - Sur la ligne `Image`, choisissez `Set on all` puis sélectionnez l'image `S126-master`.
+   - Laissez les autres champs sur `No change` et cliquez sur `Update`.
+
+> [!CAUTION]
+> Le `Mass edit` s'applique uniquement aux machines qui sont dans le groupe au moment où vous le faites. Une machine ajoutée au groupe plus tard ne prendra pas l'image automatiquement : il faudra refaire le `Mass edit` (ou lui donner l'image `S126-master` lors de son recensement, comme on le verra à l'activité 7).
+
 5. Fin de l'activité 4 : Faites un `point de contrôle` (snapshot) du serveur `SRV-FOG`, comme demandé à la fin de chaque activité.
 
 > [!NOTE]
