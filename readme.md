@@ -497,8 +497,9 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
 2. Cliquez sur `Associations` puis `Host Associations`.
 3. Cochez les machines de la salle et validez.
 4. Toujours dans `Host Associations`, dans le cadre `Mass Edit Member Hosts`, cliquez sur `Mass edit`.
-   - Sur la ligne `Image`, choisissez `Set on all` puis sélectionnez l'image `S126-master`.
-   - Laissez les autres champs sur `No change` et cliquez sur `Update`.
+   - Sur la ligne `image`, choisissez `Set on all` puis sélectionnez l'image `S126-master - (1)`.
+   - Laissez les autres champs sur `No change` et cliquez sur `Mettre à jour`.
+   - Le message `Mass Edit Success` s'affiche : toutes les machines du groupe ont bien l'image `S126-master`.
 
 > [!CAUTION]
 > Le `Mass edit` s'applique uniquement aux machines qui sont dans le groupe au moment où vous le faites. Une machine ajoutée au groupe plus tard ne prendra pas l'image automatiquement : il faudra refaire le `Mass edit` (ou lui donner l'image `S126-master` lors de son recensement, comme on le verra à l'activité 7).
@@ -511,6 +512,15 @@ FOG a été installé avec l'ancienne adresse `172.20.10.3`. Changer l'IP de Deb
 <details>
   <summary><strong>📸︲Menu Associations du groupe</strong></summary>
   <img src="captures/2026-12-08 08_17_11-modifier_ S126 ID_ 1 _ FOG Project — Mozilla Firefox.png"/>
+</details>
+
+<details>
+  <summary><strong>📸︲Association de l'image au groupe (Mass edit)</strong></summary>
+  <img src="captures/2026-12-15 09_53_01-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
+  <br>
+  <img src="captures/2026-12-15 09_53_22-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
+  <br>
+  <img src="captures/2026-12-15 09_53_38-modifier_ S126 ID_ 1 _ FOG Project — Google Chrome.png"/>
 </details>
 
 ---
